@@ -209,10 +209,19 @@ void setupWebServer() {
     iotWebConf.init();
 
     iotWebConf.setupUpdateServer(
-        [](const char* updatePath) { AsyncUpdater.setup(&server, updatePath, handleOnProgress); },
-        [](const char* userName, char* password) { AsyncUpdater.updateCredentials(userName, password); 
-        }
-    );
+        [](const char* updatePath) {
+            AsyncUpdater.onBegin([](const String& message) {
+                LOG_INFO("%s", message.c_str());
+                });
+            AsyncUpdater.onEnd([](const String& message) { LOG_OK("%s", message.c_str()); });
+            AsyncUpdater.OnError([](const String& message) {
+                LOG_ERROR("%s", message.c_str());
+                });
+            AsyncUpdater.onProgress([](const String& message) { LOG_INFO("%s", message.c_str()); });
+            AsyncUpdater.onLog([](const String& message) { WEB_LOG_INFO("%s", message.c_str()); });
+            AsyncUpdater.setup(&server, updatePath);
+        },
+        [](const char* userName, char* password) { AsyncUpdater.updateCredentials(userName, password); });
 
     server.on("/", HTTP_GET, [](AsyncWebServerRequest* request) {
         handleRoot(request);
