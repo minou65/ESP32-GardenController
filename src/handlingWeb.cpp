@@ -229,8 +229,7 @@ void setupWebServer() {
     );
 
     server.on("/config", HTTP_ANY, [](AsyncWebServerRequest* request) {
-        auto* asyncWebRequestWrapper_ = new AsyncWebRequestWrapper(request);
-        iotWebConf.handleConfig(asyncWebRequestWrapper_);
+        iotWebConf.handleConfig(request);
         }
     );
 
